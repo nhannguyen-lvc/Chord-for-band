@@ -15,12 +15,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Auto-extract ZIP if present
+        run: |
+          LATEST_ZIP=$(ls -v *.zip 2>/dev/null | tail -n 1)
+          if [ -n "$LATEST_ZIP" ]; then
+            echo "Dang giai nen: $LATEST_ZIP"
+            unzip -o "$LATEST_ZIP"
+          fi
+
       - name: Locate Gradle project root
         id: locate
         run: |
           SETTINGS_FILE=$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1)
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "::error::Khong tim thay file settings.gradle.kts trong repository! Hay upload thu muc 'app', 'gradle' va cac file 'settings.gradle.kts', 'build.gradle.kts' len GitHub."
+            echo "::error::Khong tim thay file settings.gradle.kts trong repository!"
             ls -la
             exit 1
           fi
